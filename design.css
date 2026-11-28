@@ -360,3 +360,13 @@ body.presenting>header.topbar,body.presenting>footer{display:none}
 @media(prefers-reduced-motion:reduce){.s-steps li{transition:none}.v-pattern tr:last-child td{animation:none}}
 
 .pslide .s-steps,.pslide p{margin-inline:0}
+
+/* محور الصف ودروس الأسبوع في الرئيسية */
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.mx .hub-tile{display:flex;align-items:center;gap:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--ink);text-decoration:none;min-height:64px}
+.mx .hub-tile:hover{border-color:var(--primary);color:var(--ink)}
+.hub-tile span{display:flex;flex-direction:column;gap:2px}.hub-tile b{font-size:16px;font-weight:600}.hub-tile small{font-size:13px;color:var(--muted)}
+.week-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:16px}
+.week-col{background:var(--primary-softer);border:1.5px solid #CFE6E1;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ws-status:empty{display:none}
+nav.ws-kicker a{color:var(--primary);text-decoration:none}

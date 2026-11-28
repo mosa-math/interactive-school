@@ -20,6 +20,7 @@ const P={
   groups:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.2 1.3-4 3.5-4"/>',
   trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   pen:'<path d="m4 20 4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+  check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',sheet:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',video:'<rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-3v10l-6-3"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
   play:'<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>',
@@ -54,6 +55,7 @@ function home(){
     </article>`).join('')}
     <a class="add-card" href="#new-grade"><span class="add-icon">${ico('plus')}</span>صف جديد<small>اختر الكتاب وعدد الفصول</small></a>
   </div></section>
+  ${weekHome(grades)}
   <section class="mx-sec"><div class="mx-row"><h2 class="mx-h2">أدوات سريعة للحصة</h2><a href="#tools" style="font-weight:600;text-decoration:none">كل الأدوات</a></div>
     <div class="mx-tools">
       <a class="tool" href="#tools">${ico('timer')}المؤقت</a>
@@ -64,6 +66,11 @@ function home(){
     </div></section>`);
 }
 
+function weekHome(grades){const parts=grades.map(g=>{const w=weekFor(g.name);if(!w)return '';const rows=matchLessons(g.id,w.week.lessons).filter(r=>r.item);if(!rows.length)return '';
+    return `<div class="week-col"><div class="mx-row"><b>الصف ${esc(g.name)}</b><span class="item-sub">الأسبوع ${n(w.week.number)}</span></div><div class="mx-list">${rows.map(r=>itemRow(g,r.item,r.item.ci,r.item.ii)).join('')}</div></div>`;}).filter(Boolean);
+  if(!parts.length)return '';const any=grades.map(g=>weekFor(g.name)).find(Boolean);
+  return `<section class="mx-sec" style="gap:12px"><h2 class="mx-h2">${any?.current?'دروس هذا الأسبوع':'دروس الأسبوع القادم'}</h2><div class="week-home">${parts.join('')}</div></section>`;}
+
 /* صفحة الصف */
 function gradePage(g,sub){
   window.selectWorkspaceGrade?.(g.name);
@@ -73,6 +80,7 @@ function gradePage(g,sub){
     <div class="gcard-head">${gradeBadge(g)}<div><h1 class="mx-title">الصف ${esc(g.name)}</h1><p class="mx-muted">${sectionsLabel(g)}${g.sections.length>1?' · الكتاب والدروس مشتركة بينها':''}</p></div></div>
     <div class="chips"><a class="btn btn-outline" href="#book/${g.id}">${btnIco('book')}افتح الكتاب</a><button class="btn btn-primary" data-new-grade-lesson="${g.id}">${btnIco('plus')}درس جديد من الكتاب</button></div>
   </section>
+  <section class="mx-sec" style="gap:12px"><h2 class="mx-h2">أدوات الصف</h2><div class="hub">${[['#book/'+g.id,'book','الكتاب','اقرأ واكتب على صفحاته'],['#question-bank','list','بنك الأسئلة','أسئلة مصنفة حسب الدرس'],['#tests','check','الاختبارات','جاهزة للطباعة'],['#worksheets','sheet','أوراق العمل','لكل درس'],['#video','video','الفيديو التفاعلي','أسئلة أثناء المشاهدة'],['#games','trophy','الألعاب','تحدي الفريقين والتدريب'],['#plans','calendar','الخطة الأسبوعية','توزيع المنهج']].map(([h,i,t,d])=>`<a class="hub-tile" href="${h}">${ico(i)}<span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div></section>
   <section class="mx-sec" style="gap:12px"><h2 class="mx-h2">الفصول</h2><div class="class-grid">${g.sections.map(s=>{const count=getRoster(s.id).length;return `
     <div class="class-tile${s.id===current?' current':''}"><div class="links"><span class="class-name">${esc(s.name)}</span><a href="#roster/${g.id}/${s.id}">${count?`الكشف · ${students(count)}`:'أضف أسماء الطلاب'}</a></div><a class="btn btn-soft btn-sm" href="#tools/${g.id}/${s.id}">ابدأ الحصة</a></div>`}).join('')}</div></section>
   <section class="mx-sec" style="gap:14px">
