@@ -4,6 +4,8 @@ import {getLessons,putBook,hasBook} from './data/database.mjs';
 import {curriculum,pagesLabel} from './data/curriculum.mjs';
 import {weekFor,matchLessons} from './data/week.mjs';
 import {renderReader,forgetBook} from './reader.mjs';
+import {renderPresenter,closePresenter} from './present.mjs';
+import {builtinLessons,builtinFor} from './data/sample-lessons.mjs';
 import {getRoster,saveRoster,parseNames,makeGroups} from './data/roster.mjs';
 
 const root=document.getElementById('app');
@@ -29,7 +31,7 @@ const btnIco=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const students=k=>k===1?'طالب واحد':k===2?'طالبان':k<=10?`${n(k)} طلاب`:`${n(k)} طالبًا`;
 const settingsData=()=>{try{return JSON.parse(localStorage.getItem('teacher-school-settings')||'{}')}catch{return {}}};
 
-function setNav(route){const map={home:'#home',grade:'#home',book:'#home',roster:'#home','new-grade':'#home',tools:'#tools','school-settings':'#school-settings'};document.querySelectorAll('.topnav a').forEach(a=>{if(a.getAttribute('href')===map[route])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+function setNav(route){const map={home:'#home',grade:'#home',book:'#home',present:'#home',roster:'#home','new-grade':'#home',tools:'#tools','school-settings':'#school-settings'};document.querySelectorAll('.topnav a').forEach(a=>{if(a.getAttribute('href')===map[route])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 function frame(body,{stage=false}={}){stopTimer();root.classList.remove('ws');root.classList.add('mx');document.body.classList.toggle('stage',stage);root.innerHTML=body;}
 const gradeBadge=g=>g.cover?`<img class="gcover" src="${esc(g.cover)}" alt="غلاف كتاب الصف ${esc(g.name)}">`:`<span class="gbadge ${g.color}" aria-hidden="true">${esc((g.shortName||g.name).trim().charAt(0))}</span>`;
 const sectionsLabel=g=>g.sections.length===1?'فصل واحد':`${n(g.sections.length)} ${g.sections.length<=10?'فصول':'فصلًا'}`;
@@ -79,11 +81,11 @@ function gradePage(g,sub){
   </section>`);
   hasBook(g.bookId).then(ok=>{const el=document.getElementById('book-note');if(el&&!ok)el.hidden=false;});
 }
-function itemRow(g,it,ci,ii){return `<div class="item"><div class="item-main">${it.code?`<span class="lcode">${n(it.code)}</span>`:''}<div><div class="item-title${it.kind==='T'?' muted-title':''}">${esc(it.title)}</div><div class="item-sub">صفحة ${n(pagesLabel(it))}</div></div></div><div class="chips"><a class="btn btn-outline btn-sm" href="#book/${g.id}/${it.from}" aria-label="اعرض صفحات ${esc(it.title)} في الكتاب">اعرض</a><button class="btn btn-soft btn-sm" data-prepare-grade="${g.id}" data-ci="${ci}" data-ii="${ii}">حضّر الدرس</button></div></div>`;}
+function itemRow(g,it,ci,ii){return `<div class="item"><div class="item-main">${it.code?`<span class="lcode">${n(it.code)}</span>`:''}<div><div class="item-title${it.kind==='T'?' muted-title':''}">${esc(it.title)}</div><div class="item-sub">صفحة ${n(pagesLabel(it))}</div></div></div><div class="chips">${(()=>{const b=builtinFor(g.id,it.code);return b?`<a class="btn btn-primary btn-sm" href="#present/${g.id}/${encodeURIComponent(b.id)}/1">${btnIco('play')}الدرس الجاهز</a>`:'';})()}<a class="btn btn-outline btn-sm" href="#book/${g.id}/${it.from}" aria-label="اعرض صفحات ${esc(it.title)} في الكتاب">الكتاب</a><button class="btn btn-soft btn-sm" data-prepare-grade="${g.id}" data-ci="${ci}" data-ii="${ii}">حضّر الدرس</button></div></div>`;}
 function weekBox(g){const w=weekFor(g.name);if(!w)return '';const rows=matchLessons(g.id,w.week.lessons),hijri=s=>n(String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/-/g,'/'));
   return `<section class="week-box"><div class="mx-row"><div><span class="glabel">${w.current?'دروس هذا الأسبوع':'دروس الأسبوع القادم'} حسب خطتك</span><h3 class="mx-h2">الأسبوع ${n(w.week.number)}</h3></div><span class="item-sub">${hijri(w.week.hijriFrom)} – ${hijri(w.week.hijriTo)}هـ</span></div><div class="mx-list">${rows.map(r=>r.item?itemRow(g,r.item,r.item.ci,r.item.ii):`<div class="item"><div class="item-title muted-title">${esc(r.text)}</div></div>`).join('')}</div></section>`;}
 function lessonList(g){const rows=presentationsForGrade(lessons,g),c=curriculum[g.id],w=weekFor(g.name),weekCh=w?new Set(matchLessons(g.id,w.week.lessons).filter(r=>r.item).map(r=>r.item.ci)):new Set();
-  const saved=rows.length?`<section class="mx-sec" style="gap:12px"><h3 class="mx-h2" style="font-size:18px">دروسي المحضّرة</h3><div class="mx-list">${rows.map(l=>`<div class="item"><div><div class="item-title">${esc(l.title)}</div><div class="item-sub">${n(l.sources?.length||0)} صفحات من الكتاب · ${n(l.slides?.length||0)} شرائح</div></div><div class="chips" style="align-items:center"><span class="status ${l.approved?'ready':'review'}">${l.approved?'جاهز':'يحتاج مراجعتك'}</span><button class="btn btn-dark btn-sm" data-open-grade-lesson="${esc(l.id)}" data-owner-grade="${g.id}">${btnIco('play')}فتح الدرس</button></div></div>`).join('')}</div></section>`:'';
+  const saved=rows.length?`<section class="mx-sec" style="gap:12px"><h3 class="mx-h2" style="font-size:18px">دروسي المحضّرة</h3><div class="mx-list">${rows.map(l=>`<div class="item"><div><div class="item-title">${esc(l.title)}</div><div class="item-sub">${n(l.sources?.length||0)} صفحات من الكتاب · ${n(l.slides?.length||0)} شرائح</div></div><div class="chips" style="align-items:center"><span class="status ${l.approved?'ready':'review'}">${l.approved?'جاهز':'يحتاج مراجعتك'}</span><a class="btn btn-primary btn-sm" href="#present/${g.id}/${encodeURIComponent(l.id)}/1">${btnIco('play')}اعرض</a><button class="btn btn-outline btn-sm" data-open-grade-lesson="${esc(l.id)}" data-owner-grade="${g.id}">تعديل</button></div></div>`).join('')}</div></section>`:'';
   const index=c?`<section class="mx-sec" style="gap:12px"><div class="mx-row"><h3 class="mx-h2" style="font-size:18px">فهرس الكتاب</h3><span class="item-sub">${esc(c.book)}</span></div>${c.chapters.map((ch,ci)=>`<details class="chap"${weekCh.has(ci)?' open':''}><summary><span>الفصل ${n(ch.number)}: ${esc(ch.title)}</span><span class="item-sub">${n(ch.items.filter(i=>i.kind!=='T').length)} دروس</span></summary><div class="mx-list">${ch.items.map((it,ii)=>itemRow(g,it,ci,ii)).join('')}</div></details>`).join('')}</section>`
     :(!rows.length?`<div class="mx-empty"><p>لا توجد دروس محفوظة لهذا الصف بعد. اختر صفحات الدرس من الكتاب ليُبنى منها العرض.</p><button class="btn btn-primary" data-new-grade-lesson="${g.id}">${btnIco('plus')}درس جديد من الكتاب</button></div>`:'');
   return `<div class="mx-sec" style="gap:24px"><div id="book-note" class="book-note" hidden><p>ملف الكتاب غير مرفق على هذا الجهاز بعد. أرفقه مرة واحدة، فتُفتح صفحات كل درس تلقائيًا عند التحضير.</p><button class="btn btn-primary btn-sm" data-grade-book="${g.id}">${btnIco('book')}إرفاق الكتاب</button></div>${weekBox(g)}${saved}${index}</div>`;}
@@ -133,7 +135,8 @@ function pickStudent(){const box=document.getElementById('pick-box');if(!T.names
 /* التوجيه */
 export async function renderFolders(){
   const [route,id,section]=location.hash.slice(1).split('/');
-  if(!['home','grade','new-grade','school-settings','tools','roster','book'].includes(route)){stopTimer();root.classList.remove('mx');document.body.classList.remove('stage');setNav('');return;}
+  if(route!=='present')closePresenter();
+  if(!['home','grade','new-grade','school-settings','tools','roster','book','present'].includes(route)){stopTimer();root.classList.remove('mx');document.body.classList.remove('stage');setNav('');return;}
   setNav(route);
   try{lessons=await getLessons().catch(()=>[]);const grades=getGrades(),g=grades.find(x=>x.id===id),s=g?.sections.find(x=>x.id===section);
     if(route==='home')home();
@@ -141,6 +144,7 @@ export async function renderFolders(){
     else if(route==='school-settings')settings();
     else if(route==='grade')g?gradePage(g,section):missing();
     else if(route==='book'){if(!g)missing();else{frame('');await renderReader(root,g,section);}}
+    else if(route==='present'){const ref=decodeURIComponent(section||''),start=location.hash.slice(1).split('/')[3];const l=Object.values(builtinLessons).find(b=>b.id===ref)||lessons.find(x=>x.id===ref);if(!g||!l)missing();else{frame('');renderPresenter(root,g,l,start);}}
     else if(route==='roster')g&&s?rosterPage(g,s):missing();
     else if(route==='tools'){if(!id)toolsChooser();else g&&s?toolsPage(g,s):missing();}
   }catch(e){frame(`<h1 class="mx-title">تعذر فتح البيانات</h1><p>${esc(e.message)}</p>`);}
