@@ -1,11 +1,12 @@
 // العمل بدون إنترنت: تسجيل sw.js، تنبيه التحديث، مؤشر الاتصال، وطلب حفظ دائم للبيانات.
+const LOADED=Date.now();
 const state={supported:'serviceWorker' in navigator,ready:false,persisted:null,reg:null,version:''};
 export const offlineState=()=>state;
 
 function banner(html,cls=''){let el=document.getElementById('net-banner');if(!html){el?.remove();return;}
   if(!el){el=document.createElement('div');el.id='net-banner';el.setAttribute('role','status');document.body.append(el);}
   el.className='net-banner '+cls;el.innerHTML=html;}
-function showUpdate(w){banner('<span>نسخة أحدث من الموقع جاهزة.</span><button data-sw-update>تحديث الآن</button><button data-sw-later aria-label="لاحقًا">لاحقًا</button>','update');
+function showUpdate(w){if(Date.now()-LOADED<20000){w.postMessage('skip');return;}banner('<span>نسخة أحدث من الموقع جاهزة.</span><button data-sw-update>تحديث الآن</button><button data-sw-later aria-label="لاحقًا">لاحقًا</button>','update');
   document.querySelector('[data-sw-update]').onclick=()=>w.postMessage('skip');document.querySelector('[data-sw-later]').onclick=()=>banner('');}
 function online(){document.body.classList.toggle('is-offline',!navigator.onLine);let pill=document.getElementById('net-pill');
   if(!navigator.onLine){if(!pill){pill=document.createElement('span');pill.id='net-pill';pill.className='net-pill';pill.textContent='بدون إنترنت';pill.title=state.ready?'الموقع محفوظ على جهازك ويعمل كاملًا عدا توليد العروض بالذكاء الاصطناعي.':'الموقع لم يُحفظ على هذا الجهاز بعد.';document.querySelector('.topbar-in')?.append(pill);}}

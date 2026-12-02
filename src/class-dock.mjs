@@ -15,7 +15,7 @@ const clock=s=>`${n(String(Math.floor(s/60)).padStart(2,'0'))}:${n(String(s%60).
 export const dockButton=()=>`<button class="btn btn-soft btn-sm cd-open" data-cd="toggle" aria-expanded="false">${svg('dock')}أدوات الحصة<span class="cd-mini" id="cd-mini" hidden></span></button>`;
 
 /** تُستدعى بعد رسم القارئ: تضيف اللوحة داخل #reader */
-export function mountDock(g){const r=document.getElementById('reader');if(!r)return;
+export function mountDock(g,host=document.getElementById('reader')){const r=host;if(!r)return;document.getElementById('cdock')?.remove();
   if(D.g?.id!==g.id){let s='';try{s=localStorage.getItem(key(g))||''}catch{}if(!g.sections.some(x=>x.id===s))s=g.sections[0]?.id||'';Object.assign(D,{g,section:s,out:[],last:'',groups:null,a:0,b:0});loadNames();}
   const el=document.createElement('aside');el.className='cdock';el.id='cdock';el.hidden=!D.open;el.setAttribute('aria-label','أدوات الحصة');r.append(el);draw();syncButton();}
 function loadNames(){D.names=D.section?getRoster(D.section):[];D.out=D.out.filter(x=>D.names.includes(x));}
@@ -29,6 +29,8 @@ function draw(){const el=document.getElementById('cdock');if(!el)return;el.class
   <div class="cd-body">${D.tab==='wheel'?wheelView():D.tab==='timer'?timerView():D.tab==='groups'?groupsView():pointsView()}</div>`;
   if(D.tab==='wheel')setWheel(false);}
 
+/** فتح العجلة كبيرة من صفحة أدوات الحصة */
+export function openWheel(g,sectionId){D.open=true;D.big=true;D.tab='wheel';mountDock(g,document.getElementById('app'));if(sectionId&&sectionId!==D.section&&g.sections.some(x=>x.id===sectionId)){D.section=sectionId;try{localStorage.setItem(key(g),sectionId)}catch{}D.out=[];D.last='';D.groups=null;D.angle=0;loadNames();draw();}}
 /* العجلة */
 function wheelView(){const p=pool();if(!D.names.length)return emptyNames();
   return `<div class="cd-wheel"><div class="cd-wheel-box"><svg id="cd-wheel" viewBox="-110 -110 220 220" role="img" aria-label="عجلة الأسماء">${slices(p)}</svg><span class="cd-pointer" aria-hidden="true"></span><button class="cd-spin" data-cd="spin"${p.length?'':' disabled'}>أدر</button></div>
@@ -51,7 +53,7 @@ function timerView(){return `<div class="cd-timer"><div class="cd-clock${D.secs=
   <div class="cd-row">${[1,2,3,5,10].map(m=>`<button class="btn btn-outline btn-sm" data-cd-min="${m}">${n(m)} د</button>`).join('')}</div>
   <div class="cd-row"><button class="btn btn-primary" data-cd="timer">${D.running?'إيقاف مؤقت':'ابدأ'}</button><button class="btn btn-outline" data-cd="treset">إعادة</button><button class="btn btn-outline btn-sm" data-cd-add="60">+١ د</button></div></div>`;}
 function stopTimer(){clearInterval(D.tid);D.tid=0;D.running=false;}
-function timerTick(){if(!document.getElementById('reader')){stopTimer();return;}D.secs=Math.max(0,D.secs-1);if(!D.secs){stopTimer();D.done=true;chime(880,.6);setTimeout(()=>chime(880,.6),700);}
+function timerTick(){if(!document.getElementById('cdock')){stopTimer();return;}D.secs=Math.max(0,D.secs-1);if(!D.secs){stopTimer();D.done=true;chime(880,.6);setTimeout(()=>chime(880,.6),700);}
   const c=document.getElementById('cd-clock');if(c){c.textContent=clock(D.secs);c.className='cd-clock'+(D.secs===0?' done':D.secs<=30?' warn':'');}if(!D.running&&D.tab==='timer')draw();syncButton();}
 
 /* المجموعات والنقاط */
