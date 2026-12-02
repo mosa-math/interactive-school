@@ -560,3 +560,15 @@ main#app .mk-table .mk-i{color:var(--muted);font-size:13px}
 .mk-add:not([open]){padding-block:14px}
 @media(max-width:600px){main#app .mk-table .mk-i{display:none}.mk-table .mk-name{min-width:120px;max-width:140px;white-space:normal}.mk-cell{width:54px}}
 .mk-status:empty{display:none}
+
+/* ===== العمل بدون إنترنت ===== */
+.net-pill{margin-inline-start:auto;margin-inline-end:12px;background:#FBEFD5;color:#8A5A00;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.net-banner{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:520px;z-index:60;background:#17212D;color:#fff;border-radius:16px;padding:12px 14px 12px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.25);font-size:15px}
+.net-banner span{flex:1}
+.net-banner button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:9px 14px;background:#0F6E64;color:#fff;cursor:pointer}
+.net-banner button[data-sw-later]{background:transparent;color:#C9D2DA;font-weight:500}
+@media(max-width:700px){.net-banner{bottom:76px}}
+.off-status{line-height:2;margin:0}.off-ok{color:#0B6B43}.off-bad{color:#B42318}
+.off-list{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;color:var(--ink-2);font-size:15px;line-height:1.7}
+.backup-nudge{align-self:flex-start;margin-top:8px;background:#FBEFD5;color:#8A5A00;font-size:14px;font-weight:600;padding:8px 14px;border-radius:12px;text-decoration:none}
+@media print{.net-banner,.net-pill{display:none!important}}

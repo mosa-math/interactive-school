@@ -11,6 +11,8 @@ import {paperBody,PAPER_CSS} from '../assessment.mjs';
 import {builtinLessons,builtinFor} from './data/sample-lessons.mjs';
 import {getRoster,saveRoster,parseNames,makeGroups} from './data/roster.mjs';
 import {rosterView,classAverage} from './marks-page.mjs';
+import {offlineState,storageInfo,askPersist} from './sw-client.mjs';
+import {makeBackup,restoreBackup,validBackup,backupSummary,backupFileName,lastBackup,markBackup} from './data/backup.mjs';
 
 const root=document.getElementById('app');
 let lessons=[];
@@ -46,7 +48,9 @@ function home(){
   const grades=getGrades(),s=settingsData(),hour=new Date().getHours();
   const hello=hour<12?'صباح الخير':'مساء الخير';
   const tn=(s.teacher||'').trim(),who=tn?`${/^(أ\.|أ |الأستاذ|المعلم)/.test(tn)?'':'أ. '}${esc(tn)}، ماذا تحضّر اليوم؟`:'ماذا تحضّر اليوم؟';
-  frame(`<section class="mx-sec" style="gap:6px"><p class="mx-muted">${hello}</p><h1 class="mx-title">${who}</h1></section>
+  let hasMarks=false;try{hasMarks=Object.keys(JSON.parse(localStorage.getItem('class-marks-v1')||'{}')).length>0}catch{}
+  const lb=lastBackup(),days=lb?Math.floor((Date.now()-new Date(lb))/864e5):null,remind=hasMarks&&(days===null||days>=14)?`<a class="backup-nudge" href="#school-settings">${days===null?'لم تنزّل نسخة احتياطية من الدرجات بعد':'آخر نسخة احتياطية قبل '+n(days)+' يومًا'} — نزّل نسخة الآن</a>`:'';
+  frame(`<section class="mx-sec" style="gap:6px"><p class="mx-muted">${hello}</p><h1 class="mx-title">${who}</h1>${remind}</section>
   <section class="mx-sec"><h2 class="mx-h2">صفوفي</h2><div class="mx-grades">${grades.map(g=>`
     <article class="gcard">
       <div class="gcard-head">${gradeBadge(g)}<div><a href="#grade/${g.id}"><h3 class="gname">الصف ${esc(g.name)}</h3></a><span class="glabel">${sectionsLabel(g)}</span></div></div>
@@ -111,7 +115,17 @@ function settings(){const st=getSettings();frame(`<h1 class="mx-title">الإع�
     <label for="school-lines">ترويسة الورقة (سطر لكل جهة، حتى ٥ أسطر)</label><textarea id="school-lines" rows="4" maxlength="600" placeholder="المملكة العربية السعودية&#10;وزارة التعليم&#10;الإدارة العامة للتعليم بمنطقة ...&#10;مدرسة ...">${esc(st.lines.join('\n'))}</textarea>
     <div class="class-grid" style="gap:12px"><div><label for="school-subject">المادة</label><input id="school-subject" value="${esc(st.subject)}" maxlength="60"></div><div><label for="school-term">الفصل الدراسي</label><input id="school-term" value="${esc(st.term)}" maxlength="80" placeholder="الفصل الدراسي الأول ١٤٤٨هـ"></div></div>
     <div class="chips"><button class="btn btn-primary" data-folder-settings>حفظ الإعدادات</button><button class="btn btn-outline" data-sample-print>معاينة ترويسة الطباعة</button></div><p id="settings-status" role="status"></p></section>
-  <section class="mx-panel"><h2 class="mx-h2">النسخ الاحتياطي</h2><p>ينزّل تنظيم الصفوف والإعدادات في ملف. كشوف الطلاب لا تدخل في هذا الملف، والكتب والدروس تُصدّر من أدواتها.</p><div class="chips"><button class="btn btn-outline" data-folder-export>تصدير الصفوف والإعدادات</button><button class="btn btn-outline" data-folder-import>استيراد الصفوف والإعدادات</button></div><input id="folder-import" type="file" accept="application/json,.json" hidden></section>`);}
+  <section class="mx-panel"><h2 class="mx-h2">العمل بدون إنترنت</h2><p id="offline-status" class="off-status">جارٍ الفحص…</p>
+    <ul class="off-list"><li>يعمل بدون اتصال: الكتاب وأقلامه، الدروس الجاهزة، أدوات الحصة، الكشوف والدرجات، الطباعة.</li><li>يحتاج اتصالًا: توليد الشرائح والأسئلة بالذكاء الاصطناعي، وتحديث الموقع.</li><li>أرفق كتاب كل صف مرة واحدة على الجهاز وأنت متصل، ثم يفتح بعدها بدون إنترنت.</li><li>على الآيباد: افتح الموقع في سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، فيفتح كتطبيق مستقل.</li></ul></section>
+  <section class="mx-panel"><h2 class="mx-h2">النسخة الاحتياطية</h2><p>بياناتك محفوظة في متصفح هذا الجهاز فقط. نزّل نسخة احتياطية من وقت لآخر، وبها تنقل بياناتك إلى جهاز آخر أيضًا. تشمل الصفوف والإعدادات وكشوف الطلاب والدرجات وملاحظات الكتاب والدروس المحضّرة، ولا تشمل ملفات الكتب PDF.</p>
+    <p class="mx-note">الملف فيه أسماء الطلاب ودرجاتهم: احفظه في مكان خاص بك، ولا ترسله في مجموعات.</p>
+    <div class="chips"><button class="btn btn-primary" data-backup-make>تنزيل نسخة احتياطية</button><button class="btn btn-outline" data-backup-restore>استعادة من نسخة</button></div><input id="backup-file" type="file" accept="application/json,.json" hidden>
+    <p id="backup-status" role="status">${lastBackup()?'آخر نسخة: '+new Date(lastBackup()).toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}):'لم تنزّل نسخة احتياطية بعد.'}</p></section>`);offlineStatus();}
+async function offlineStatus(){const el=document.getElementById('offline-status');if(!el)return;const st=offlineState(),info=await storageInfo(),mb=v=>v==null?'':n(Math.round(v/1048576));
+  const lines=[];if(!st.supported)lines.push('<b class="off-bad">هذا المتصفح لا يدعم الحفظ للعمل بدون إنترنت.</b>');else if(st.ready)lines.push('<b class="off-ok">الموقع محفوظ على هذا الجهاز ويعمل بدون إنترنت.</b>');else lines.push('<b>جارٍ حفظ الموقع على الجهاز… أبقِ الصفحة مفتوحة قليلًا وأنت متصل.</b>');
+  lines.push(info.persisted?'التخزين دائم: لن يمسح المتصفح بياناتك تلقائيًا.':'التخزين غير مثبّت بعد، وقد يمسح المتصفح البيانات إن امتلأ الجهاز. <button class="btn btn-soft btn-sm" data-persist>تثبيت التخزين</button>');
+  if(info.usage!=null)lines.push(`المستخدم على هذا الجهاز: ${mb(info.usage)} ميغابايت.`);el.innerHTML=lines.join('<br>');}
+document.addEventListener('offline-ready',()=>offlineStatus());
 
 /* كشف الفصل: محفوظ على هذا الجهاز فقط */
 function rosterPage(g,s){frame(rosterView(g,s,location.hash.slice(1).split('/')[3]));}
@@ -183,6 +197,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(b.dataset.openGradeLesson){const g=grades.find(g=>g.id===b.dataset.ownerGrade);root.classList.remove('mx');await window.openGradeLesson?.(b.dataset.openGradeLesson,g);}
   if(b.hasAttribute('data-folder-settings')){saveSettings({teacher:document.getElementById('school-teacher').value,lines:document.getElementById('school-lines').value.split('\n'),subject:document.getElementById('school-subject').value,term:document.getElementById('school-term').value});document.getElementById('settings-status').textContent='حُفظت الإعدادات على جهازك.';}
   if(b.hasAttribute('data-sample-print')){if(!document.getElementById('paper-css')){const st=document.createElement('style');st.id='paper-css';st.textContent=PAPER_CSS;document.head.append(st);}const d={type:'test',title:'اختبار قصير: الضرب في مضاعفات العشرة',school:'',teacher:'',duration:15,questions:[{prompt:'ما ناتج ٣٦ × ١٠؟',options:['٣٦','٣٦٠','٣٦٠٠','٣٠٦'],answer:'٣٦٠',points:1,page:176,book:'رياضيات الرابع',lesson:'الضرب في مضاعفات العشرة'},{prompt:'يقطع سعيد ٢٠ كيلومترًا كل أسبوع. كم كيلومترًا يقطع في ٥٢ أسبوعًا؟',options:[],answer:'١٠٤٠ كيلومترًا',points:2,page:177,book:'رياضيات الرابع',lesson:'الضرب في مضاعفات العشرة'}]};window.showPrintPreview({title:'معاينة الترويسة (مثال)',variants:[{label:'نسخة الطالب',body:paperBody(d,'الرابع الابتدائي',false)},{label:'نموذج الإجابة',body:paperBody(d,'الرابع الابتدائي',true)}]});}
+  if(b.hasAttribute('data-backup-make')){const d=await makeBackup(),a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.href=url;a.download=backupFileName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);markBackup();const sm=backupSummary(d);const parts=[[sm.students,'اسم','اسمان','أسماء','اسمًا'],[sm.cols,'تقييم','تقييمان','تقييمات','تقييمًا'],[sm.notes,'صفحة ملاحظات','صفحتا ملاحظات','صفحات ملاحظات','صفحة ملاحظات'],[sm.lessons,'درس','درسان','دروس','درسًا']].filter(x=>x[0]).map(([k,a,b,c,d])=>k===1?a+' واحد'.replace(' واحد',a.startsWith('صفحة')?' واحدة':' واحد'):k===2?b:k<=10?n(k)+' '+c:n(k)+' '+d);document.getElementById('backup-status').textContent=`نُزّلت النسخة${parts.length?': '+parts.join('، '):''}.`;}
+  if(b.hasAttribute('data-backup-restore'))document.getElementById('backup-file').click();
+  if(b.hasAttribute('data-persist')){const ok=await askPersist();await offlineStatus();if(!ok)document.getElementById('offline-status').insertAdjacentHTML('beforeend','<br><span class="off-bad">لم يوافق المتصفح. على الآيباد أضف الموقع إلى الشاشة الرئيسية ثم أعد المحاولة.</span>');}
   if(b.hasAttribute('data-folder-export')){const data={version:1,grades:getGrades(),settings:settingsData()},a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.href=url;a.download='teacher-grade-folders.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
   if(b.hasAttribute('data-folder-import'))document.getElementById('folder-import').click();
   if(b.dataset.saveRoster){const names=parseNames(document.getElementById('roster-names').value);saveRoster(b.dataset.saveRoster,names);T.section='';document.getElementById('roster-status').textContent=`حُفظ الكشف على هذا الجهاز: ${names.length?students(names.length):'لا أسماء'}.`;}
@@ -202,6 +219,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 
 document.addEventListener('change',async e=>{try{if(e.target.id==='no-repeat'){T.noRepeat=e.target.checked;T.used=[];}
   if(e.target.id==='grade-pdf'){const f=e.target.files[0];if(!f)return;const id=e.target.dataset.owner,bookId=await localBook(f,id);const oldId=getGrades().find(g=>g.id===id)?.bookId;forgetBook(oldId);saveGrades(getGrades().map(g=>g.id===id?{...g,bookId}:g));document.getElementById('grade-status').textContent='حُفظ الكتاب على جهازك فقط.';if(e.target.dataset.reader)renderFolders();}
+  if(e.target.id==='backup-file'){const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>80*1024*1024)throw Error('الملف أكبر من الحد المسموح.');let d;try{d=JSON.parse(await f.text())}catch{throw Error('الملف ليس نسخة احتياطية صالحة.')}if(!validBackup(d))throw Error('الملف ليس نسخة احتياطية من منصتي.');const sm=backupSummary(d);
+    if(!confirm(`استعادة النسخة؟\nتاريخها: ${new Date(sm.created).toLocaleDateString('ar-SA-u-ca-islamic-umalqura')}\nفيها ${sm.students} اسمًا و${sm.cols} تقييمًا و${sm.notes} صفحة ملاحظات.\nستحل محل الكشوف والدرجات والملاحظات الموجودة على هذا الجهاز.`))return;await restoreBackup(d);T.section='';document.getElementById('backup-status').textContent='اُستعيدت النسخة.';}
   if(e.target.id==='folder-import'){const f=e.target.files[0];if(!f)return;if(f.size>1000000)throw Error('الملف أكبر من الحد المسموح.');const d=JSON.parse(await f.text());if(d.version!==1)throw Error('ملف غير صالح.');if(!confirm('استبدال تنظيم الصفوف بالإصدار المستورد؟ صدّر نسخة أولًا.'))return;saveGrades(d.grades);if(d.settings&&typeof d.settings.school==='string'&&typeof d.settings.teacher==='string')localStorage.setItem('teacher-school-settings',JSON.stringify({school:d.settings.school.slice(0,180),teacher:d.settings.teacher.slice(0,100)}));settings();}
 }catch(err){alert(err.message);}});
 

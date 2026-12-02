@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildSW,coreFiles} from '../tools/build-sw.mjs';
+import {validBackup,backupSummary,LOCAL_KEYS} from '../src/data/backup.mjs';
+test('sw.js is rebuilt after every change (node tools/build-sw.mjs)',()=>{assert.equal(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),buildSW());});
+test('offline cache covers the app shell and skips private/server files',()=>{const f=coreFiles();for(const x of ['index.html','design.css','src/app.mjs','src/sw-client.mjs','vendor/pdf.worker.mjs','manifest.webmanifest'])assert.ok(f.includes(x),x);
+  assert.ok(f.some(x=>x.startsWith('fonts/')));assert.ok(f.some(x=>x.startsWith('vendor/wasm/')));assert.ok(!f.some(x=>/^(tests|server|tools)\//.test(x)||x.endsWith('.md')||x.endsWith('.pdf')));});
+test('index.html references only files in the offline cache',()=>{const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),f=coreFiles();for(const [,u] of html.matchAll(/(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g))assert.ok(f.includes(u),u);});
+test('backup validation and summary',()=>{const d={app:'minasati-backup',version:1,created:'2026-12-03T00:00:00Z',local:{'class-rosters-v1':JSON.stringify({a:['x','y']}),'class-marks-v1':JSON.stringify({a:{cols:[{id:'c'}]}})},notes:{p1:[]},lessons:[]};
+  assert.ok(validBackup(d));assert.deepEqual({...backupSummary(d),created:0},{students:2,cols:1,notes:1,lessons:0,created:0});
+  assert.ok(!validBackup({...d,local:{'evil-key':'{}'}}));assert.ok(!validBackup({...d,local:{'class-marks-v1':'not json'}}));assert.ok(LOCAL_KEYS.includes('class-marks-v1'));});
