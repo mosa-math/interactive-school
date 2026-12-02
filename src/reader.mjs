@@ -1,3 +1,4 @@
+import {dockButton,mountDock} from './class-dock.mjs';
 // قارئ الكتاب داخل الموقع: يعرض ملف PDF المحفوظ في متصفح المعلم فقط (IndexedDB)، ولا يُرفع الكتاب إلى أي مكان.
 import {record} from './data/database.mjs';
 import {curriculum,pagesLabel} from './data/curriculum.mjs';
@@ -48,11 +49,12 @@ export async function renderReader(root,g,startPage){
   <section class="reader" id="reader"><div class="reader-bar">
     <div class="reader-nav"><button class="btn btn-outline btn-sm icon-btn" data-rd="prev" aria-label="الصفحة السابقة">${svg('prev')}</button><label class="pg"><span>صفحة</span><input id="rd-page" type="number" min="1" inputmode="numeric" value="${state.page}" aria-label="رقم الصفحة"><span id="rd-total"></span></label><button class="btn btn-outline btn-sm icon-btn" data-rd="next" aria-label="الصفحة التالية">${svg('next')}</button></div>
     ${c?`<select id="rd-lesson" aria-label="انتقل إلى درس"><option value="">انتقل إلى درس…</option>${c.chapters.map(ch=>`<optgroup label="الفصل ${n(ch.number)}: ${esc(ch.title)}">${ch.items.map(it=>`<option value="${it.from}">${it.code?n(it.code)+' ':''}${esc(it.title)} · ص ${n(it.from)}</option>`).join('')}</optgroup>`).join('')}</select>`:''}
-    <div class="reader-nav"><button class="btn btn-outline btn-sm icon-btn" data-rd="out" aria-label="تصغير">${svg('minus')}</button><button class="btn btn-outline btn-sm icon-btn" data-rd="in" aria-label="تكبير">${svg('plus')}</button><button class="btn btn-outline btn-sm" data-rd="full">${svg('full')}ملء الشاشة</button></div>
+    <div class="reader-nav"><button class="btn btn-outline btn-sm icon-btn" data-rd="out" aria-label="تصغير">${svg('minus')}</button><button class="btn btn-outline btn-sm icon-btn" data-rd="in" aria-label="تكبير">${svg('plus')}</button><button class="btn btn-outline btn-sm" data-rd="full">${svg('full')}ملء الشاشة</button>${dockButton()}</div>
   </div>
   <div class="ink-bar" id="ink-bar" role="toolbar" aria-label="أدوات الكتابة على الكتاب">${inkBar()}</div>
   <div class="reader-lesson" id="rd-here"></div>
   <div class="reader-stage" id="rd-stage"><p class="mx-muted" id="rd-msg">جارٍ فتح الكتاب…</p><div class="page-wrap" id="rd-wrap" hidden><canvas id="rd-canvas"></canvas><canvas id="rd-ink" class="ink" aria-label="طبقة الكتابة على الصفحة"></canvas><canvas id="rd-over" class="ink over" aria-hidden="true"></canvas></div></div></section>`;
+  mountDock(g);
   try{const doc=g.bookId?await openDoc(g.bookId):null;
     if(!doc){document.getElementById('rd-stage').innerHTML=`<div class="mx-empty"><p>ملف الكتاب غير مرفق على هذا الجهاز بعد. أرفقه مرة واحدة، فيُفتح هنا في كل مرة من هذا المتصفح.</p><label class="btn btn-primary" for="grade-pdf" style="cursor:pointer">إرفاق ملف الكتاب (PDF)</label><input id="grade-pdf" data-owner="${g.id}" data-reader="1" type="file" accept="application/pdf,.pdf" hidden><p id="grade-status" role="status"></p></div>`;return;}
     state.total=doc.numPages;document.getElementById('rd-total').textContent=`من ${n(doc.numPages)}`;document.getElementById('rd-page').max=doc.numPages;
@@ -102,9 +104,9 @@ for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventL
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.focus&&!editingText()&&!hasSelection())setFocus(false);});
 /* داخل ملء الشاشة: اللمس يحرّك الصفحة بإصبع واحد بدل أن يسحب Safari الشاشة ويخرج منها، والسحب أفقيًا يقلب الصفحة */
 const fpan={on:false,x:0,y:0,x0:0,y0:0,moved:false};
-document.addEventListener('touchstart',e=>{if(!state.focus||e.touches.length!==1||!e.target.closest?.('#reader'))return;if(e.target.closest('button,select,input,textarea,a,label'))return;if(ink.tool!=='view'&&e.target.closest('#rd-ink'))return;
+document.addEventListener('touchstart',e=>{if(!state.focus||e.touches.length!==1||!e.target.closest?.('#reader'))return;if(e.target.closest('button,select,input,textarea,a,label,.cdock'))return;if(ink.tool!=='view'&&e.target.closest('#rd-ink'))return;
   const t=e.touches[0];Object.assign(fpan,{on:true,x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,moved:false});},{passive:true,capture:true});
-document.addEventListener('touchmove',e=>{if(!state.focus)return;if(e.target.closest?.('#reader')&&!e.target.closest('select,textarea'))e.preventDefault();if(!fpan.on||e.touches.length!==1||ink.pinching)return;
+document.addEventListener('touchmove',e=>{if(!state.focus)return;if(e.target.closest?.('#reader')&&!e.target.closest('select,textarea,.cd-body'))e.preventDefault();if(!fpan.on||e.touches.length!==1||ink.pinching)return;
   const t=e.touches[0],r=document.getElementById('reader'),st=document.getElementById('rd-stage');st?.scrollBy(fpan.x-t.clientX,0);r?.scrollBy(0,fpan.y-t.clientY);fpan.x=t.clientX;fpan.y=t.clientY;fpan.moved=true;},{passive:false,capture:true});
 document.addEventListener('touchend',e=>{if(!fpan.on)return;fpan.on=false;const t=e.changedTouches[0],dx=t.clientX-fpan.x0,dy=t.clientY-fpan.y0;
   if(state.zoom<=1&&ink.tool==='view'&&!ink.pinching&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)show(state.page+(dx>0?1:-1));},{capture:true});
