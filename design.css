@@ -370,3 +370,90 @@ body.presenting>header.topbar,body.presenting>footer{display:none}
 .week-col{background:var(--primary-softer);border:1.5px solid #CFE6E1;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .ws-status:empty{display:none}
 nav.ws-kicker a{color:var(--primary);text-decoration:none}
+
+/* ===== توحيد الأدوات القديمة مع التصميم الجديد ===== */
+main#app{max-width:1180px;margin:0 auto;padding:36px 24px 64px}
+main#app.ws{max-width:1180px;margin:0 auto}
+main#app:not(.mx) h1{font-size:clamp(26px,3.4vw,34px);font-weight:700;color:var(--ink);margin:6px 0 8px}
+main#app:not(.mx) h2{font-size:20px;font-weight:700;color:var(--ink)}
+main#app:not(.mx) p{color:var(--ink-2);line-height:1.8}
+/* الأزرار */
+main#app:not(.mx) button{font-family:inherit;background:var(--primary);color:#fff;border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-size:15px;font-weight:600;line-height:1.3}
+main#app:not(.mx) button:hover{background:var(--primary-dark);filter:none}
+main#app:not(.mx) button.secondary,main#app:not(.mx) .secondary{background:var(--surface);color:var(--ink);border:1.5px solid #D9D5CC}
+main#app:not(.mx) button.secondary:hover{border-color:var(--primary);background:var(--surface)}
+main#app:not(.mx) button.danger,main#app:not(.mx) .danger{background:#B42318;color:#fff}
+main#app:not(.mx) button:disabled{opacity:.45}
+/* الحقول */
+main#app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),main#app select,main#app textarea{font-family:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1.5px solid #D9D5CC;border-radius:12px;padding:10px 12px;min-height:44px}
+main#app input:focus,main#app select:focus,main#app textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px #0F6E6422}
+main#app input[type=file]{font-family:inherit;font-size:14px;padding:8px;border:1.5px dashed #CFCAC0;border-radius:12px;background:var(--surface);width:100%}
+main#app input[type=checkbox],main#app input[type=radio]{accent-color:var(--primary);width:18px;height:18px}
+main#app label{color:var(--ink);font-weight:600}
+/* البطاقات والأقسام */
+main#app .panel,main#app .card,.ws-card{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;box-shadow:none;padding:22px}
+.ws-card h2{font-size:19px;margin:0 0 6px}
+main#app .grid{gap:16px;margin:20px 0}
+main#app .badge{background:var(--primary-soft);color:var(--primary-dark);font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px}
+.section-heading p:first-child{color:var(--muted);font-size:14px}
+.ws-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ws-top h1{font-size:clamp(26px,3.4vw,34px)!important;margin:6px 0!important}
+.ws-top p{color:var(--muted)!important}
+nav.ws-kicker{color:var(--muted);font-size:14px;font-weight:500}
+.ws-tabs{gap:6px;background:#ECE9E2;padding:4px;border-radius:12px;display:inline-flex;margin:18px 0}
+main#app .ws-tabs button{background:transparent;color:var(--ink-2);font-weight:500;min-height:40px;padding:8px 14px;border-radius:9px;border:0}
+main#app .ws-tabs button[aria-selected=true],main#app .ws-tabs button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600}
+.ws-layout{grid-template-columns:260px minmax(0,1fr)}
+main#app .ws-sidebar button{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);text-align:start}
+main#app .ws-sidebar button[aria-pressed=true],main#app .ws-sidebar button.current{border-color:var(--primary);background:var(--primary-softer)}
+.ws-note{background:var(--accent-soft);color:var(--accent-text);border-radius:14px}
+.ws-status{background:var(--primary-softer);color:var(--primary-dark);border-radius:14px}
+.ws-small,main#app .small{color:var(--muted)}
+main#app table{border-collapse:separate;border-spacing:0;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;width:100%}
+main#app th{background:#F3F1EC;color:var(--ink-2);font-weight:600;font-size:14px}
+main#app th,main#app td{padding:12px 14px;border-bottom:1px solid var(--line-soft);text-align:start}
+main#app tr:last-child td{border-bottom:0}
+main#app details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.page-thumb,.asset-grid img{border:1.5px solid var(--line);background:#F3F1EC}
+main#app dialog,#crop-dialog,#image-dialog{background:var(--surface);border-radius:20px}
+/* الألعاب والتدريب القديمة */
+main#app .question{font-size:24px;color:var(--ink)}
+main#app .answers button{background:var(--surface);color:var(--ink);border:2px solid var(--line);min-height:64px;font-size:18px;border-radius:14px}
+main#app .answers button:hover{border-color:var(--primary);background:var(--surface)}
+main#app .answers button.correct{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-dark)}
+main#app .answers button.wrong{background:#FDEBE2;border-color:#C2410C;color:#8A2E07}
+main#app .score{color:var(--primary);font-size:32px}
+main#app .slide{background:var(--surface);border:1.5px solid var(--line)}
+main#app .page{background:#FBFAF6;border:1.5px solid var(--line)}
+/* شرائح المحرر القديم */
+.lesson-stage{background:#FBFAF6;border:1.5px solid var(--line)}
+.lesson-stage.cover{background:var(--primary);color:#fff}
+.lesson-stage .step-line{border-right-color:var(--primary);background:var(--primary-softer);color:var(--ink)}
+.lesson-stage .source-tag{background:var(--accent-soft);color:var(--accent-text)}
+main#app .slide-list button{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+main#app .slide-list button.current{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-dark)}
+@media(max-width:760px){.ws-layout{grid-template-columns:1fr}main#app{padding:24px 14px 48px}}
+
+.section-heading .crumb a{color:var(--primary);text-decoration:none}
+/* الألعاب: لوحة الفريقين وتقدم الأسئلة */
+.team-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.team-card{border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent}
+.team-card.a{background:#E3F1EE}.team-card.b{background:#FCEFD9}
+.team-card span{font-weight:600;color:var(--ink-2)}
+.team-card b{font-size:54px;line-height:1.1;font-weight:700;color:var(--ink)}
+.team-card small{font-size:13px;font-weight:600;color:var(--primary-dark)}
+.team-card.b small{color:var(--accent-text)}
+.team-card.turn.a{border-color:var(--primary)}.team-card.turn.b{border-color:var(--accent)}
+.team-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.team-pick label{margin:0}.team-pick select{width:auto!important}
+.game-progress{position:relative;margin:16px 0 4px;height:28px;background:#EFECE5;border-radius:999px;overflow:hidden;display:flex;align-items:center;padding:0 14px}
+.game-progress i{position:absolute;inset-block:0;inset-inline-start:0;background:#CFE6E1}
+.game-progress span{position:relative;font-size:14px;font-weight:600;color:var(--ink-2)}
+main#app .game .question{font-size:clamp(24px,3vw,34px);font-weight:700;margin:18px 0}
+main#app .game .answers button{display:flex;align-items:center;gap:12px;justify-content:flex-start;font-size:clamp(18px,2.2vw,24px);min-height:72px;text-align:start}
+.answers .key{flex:none;width:36px;height:36px;border-radius:999px;background:#EFECE5;display:flex;align-items:center;justify-content:center;font-size:16px}
+main#app .answers button.correct .key{background:var(--primary);color:#fff}
+main#app .answers button.wrong .key{background:#C2410C;color:#fff}
+#feedback{font-weight:600;min-height:1.6em}
+.game-end{text-align:center}.game-end .winner{font-size:24px;font-weight:700;color:var(--primary-dark)}
+.q-editor{margin-top:20px}.q-editor summary{font-size:17px}

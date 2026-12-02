@@ -73,7 +73,7 @@ function weekHome(grades){const parts=grades.map(g=>{const w=weekFor(g.name);if(
 
 /* صفحة الصف */
 function gradePage(g,sub){
-  window.selectWorkspaceGrade?.(g.name);
+  window.selectWorkspaceGrade?.(g.name);try{sessionStorage.setItem('last-grade',g.id)}catch{}
   const current=g.sections.find(s=>s.id===sub)?.id,tab=sub==='book'?'book':'lessons';
   frame(`<nav class="mx-crumbs" aria-label="المسار"><a href="#home">صفوفي</a><span aria-hidden="true">/</span><span>الصف ${esc(g.name)}</span></nav>
   <section class="mx-row">
@@ -194,4 +194,5 @@ document.addEventListener('change',async e=>{try{if(e.target.id==='no-repeat'){T
 }catch(err){alert(err.message);}});
 
 window.addEventListener('resize',()=>document.getElementById('board')?._fit?.());
+window.gradeCrumb=title=>{let id='';try{id=sessionStorage.getItem('last-grade')||''}catch{}const g=getGrades().find(x=>x.id===id);return `<a href="#home">صفوفي</a>${g?` / <a href="#grade/${g.id}">الصف ${esc(g.name)}</a>`:''} / ${esc(title)}`;};
 window.renderGradeHome=home;window.renderGradeFolders=renderFolders;window.addEventListener('hashchange',renderFolders);await renderFolders();
