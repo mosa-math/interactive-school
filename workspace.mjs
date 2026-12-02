@@ -4,7 +4,7 @@ import {schoolBooks} from './books/catalog.mjs?v=phase1-books';
 import {videoView,bindVideo,videoAction,videoChange} from './features/interactive-video.mjs?v=phase1-books2';
 import {plansView,planAction} from './features/preparation.mjs?v=curriculum1448';
 import {bankView,bankAction,saveLessonQuestions,selectBank,importBank,bankGrade,setBankGrade} from './features/question-bank.mjs?v=phase1-books2';
-import {assessmentView,assessmentAction,validAssessment} from './assessment.mjs?v=phase1-books2';
+import {assessmentView,assessmentAction,validAssessment} from './assessment.mjs?v=print1';
 import {digit as n,escape as esc,kinds,validOutline,validLesson,calculationCheck,parsePages,safeImage,lessonQuestions} from './lesson-core.mjs';
 const root=document.querySelector('#app'),$=id=>document.getElementById(id),cfg=window.SCHOOL_CONFIG||{};
 let db,lessons=[],books=[],current=null,tab='library',index=0,shown=0,present=false,pen=false,token='',widget=null,busy=false,pdf=null,openedBook=null,previewPage=1,cropImage=null,cropBox=null,selectionStart=null;

@@ -6,6 +6,16 @@ const S=(kind,title,body='',extra={})=>({kind,title,body,steps:[],page:0,questio
 export const builtinLessons={
  'g4-6-1':{id:'builtin:g4-6-1',builtin:true,gradeId:'grade-4',code:'1-6',title:'الضرب في مضاعفات العشرة',chapter:'الفصل ٦: الضرب في عدد من رقمين',pages:'175-178',
   goals:['أضرب عددًا في مضاعفات العشرة مثل ٢٠ و٣٠ و٤٠','أستعمل خصائص الضرب لتبسيط الحساب','أتحقق من معقولية الناتج'],
+  worksheet:[
+   {prompt:'ما ناتج ٣٦ × ١٠؟',options:['٣٦','٣٦٠','٣٦٠٠','٣٠٦'],answer:'٣٦٠',points:1,page:176},
+   {prompt:'ما ناتج ٥٣ × ٣٠؟',options:['١٥٩','١٥٣٠','١٥٩٠','١٥٩٠٠'],answer:'١٥٩٠',points:1,page:176},
+   {prompt:'أوجد ناتج الضرب: ١٥ × ٢٠',options:[],answer:'٣٠٠',points:1,page:177},
+   {prompt:'أوجد ناتج الضرب: ٢٧ × ٣٠',options:[],answer:'٨١٠',points:1,page:177},
+   {prompt:'أوجد ناتج الضرب: ٤٦ × ٤٠',options:[],answer:'١٨٤٠',points:1,page:177},
+   {prompt:'أوجد ناتج الضرب: ٥٣ × ٦٠',options:[],answer:'٣١٨٠',points:1,page:177},
+   {prompt:'يقطع سعيد ٢٠ كيلومترًا كل أسبوع بدراجته. كم كيلومترًا يقطع في ٥٢ أسبوعًا؟',options:[],answer:'٥٢ × ٢٠ = ١٠٤٠ كيلومترًا',points:2,page:177},
+   {prompt:'كيف تستفيد من ناتج ٤ × ٦٧ = ٢٦٨ لإيجاد ناتج ٤٠ × ٦٧؟ اشرح.',options:[],answer:'٤٠ = ٤ × ١٠، إذن ٤٠ × ٦٧ = ٢٦٨ × ١٠ = ٢٦٨٠',points:2,page:177}
+  ],
   slides:[
    S('cover','الضرب في مضاعفات العشرة','الدرس ٦-١ · الصفحات ١٧٥–١٧٨',{page:175}),
    S('goals','ماذا سنتعلم اليوم؟','',{steps:['أضرب عددًا في مضاعفات العشرة مثل ٢٠ و٣٠ و٤٠','أستعمل خصائص الضرب لتبسيط الحساب','أتحقق من معقولية الناتج']}),

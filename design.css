@@ -457,3 +457,27 @@ main#app .answers button.wrong .key{background:#C2410C;color:#fff}
 #feedback{font-weight:600;min-height:1.6em}
 .game-end{text-align:center}.game-end .winner{font-size:24px;font-weight:700;color:var(--primary-dark)}
 .q-editor{margin-top:20px}.q-editor summary{font-size:17px}
+
+/* معاينة الطباعة داخل الموقع */
+#print-root{position:fixed;inset:0;z-index:1000;background:#E9E6DF;display:flex;flex-direction:column}
+.pp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.pp-bar>b{font-size:16px}
+.pp-seg{display:flex;gap:4px;background:#ECE9E2;padding:4px;border-radius:12px}
+#print-root button{font-family:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid #D9D5CC;background:#fff;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+#print-root .pp-seg button{border:0;background:transparent;font-weight:500;min-height:40px}
+#print-root .pp-seg button[aria-pressed=true]{background:#fff;font-weight:600}
+#print-root .pp-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.pp-actions{display:flex;gap:8px}
+.pp-sheet-wrap{flex:1;overflow:auto;padding:24px 12px}
+.pp-sheet{background:#fff;width:min(210mm,100%);min-height:297mm;margin:0 auto;padding:14mm 13mm;box-shadow:0 8px 30px #17212d22;box-sizing:border-box}
+body.print-preview{overflow:hidden}
+@media print{
+  @page{size:A4;margin:12mm}
+  body.print-preview>*:not(#print-root){display:none!important}
+  html,body.print-preview{background:#fff!important;overflow:visible}
+  #print-root,.pp-sheet-wrap,.pp-sheet{background:#fff!important}
+  #print-root{position:static;background:#fff;display:block}
+  #print-root .pp-bar{display:none}
+  .pp-sheet-wrap{padding:0;overflow:visible}
+  .pp-sheet{box-shadow:none;width:auto;min-height:0;padding:0}
+}
